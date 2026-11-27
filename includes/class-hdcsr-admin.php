@@ -74,11 +74,11 @@ class HDCSR_Admin
 
         $id    = isset($_POST['rule_id']) ? sanitize_key(wp_unslash($_POST['rule_id'])) : '';
         $input = array('enabled' => !empty($_POST['enabled']));
-        foreach (array('name', 'amount', 'subtotal_min', 'subtotal_max', 'weight_min', 'weight_max', 'qty_min', 'qty_max', 'category_match', 'class_match') as $key) {
+        foreach (array('name', 'amount', 'subtotal_min', 'subtotal_max', 'weight_min', 'weight_max', 'qty_min', 'qty_max', 'category_match', 'class_match', 'coupon_match') as $key) {
             $input[$key] = isset($_POST[$key]) ? sanitize_text_field(wp_unslash($_POST[$key])) : '';
         }
         $input['action'] = isset($_POST['rule_action']) ? sanitize_key(wp_unslash($_POST['rule_action'])) : '';
-        foreach (array('methods', 'categories', 'classes', 'roles', 'countries', 'days') as $key) {
+        foreach (array('methods', 'categories', 'classes', 'coupons', 'roles', 'countries', 'days') as $key) {
             $input[$key] = isset($_POST[$key]) && is_array($_POST[$key])
                 ? array_map('sanitize_text_field', wp_unslash($_POST[$key]))
                 : array();
@@ -189,6 +189,7 @@ class HDCSR_Admin
         $lists = array(
             'categories' => array(HDCSR_Rules::category_choices(), __('Categories', 'hdwebmobile-conditional-shipping-rules'), $rule['category_match']),
             'classes'    => array(HDCSR_Rules::class_choices(), __('Shipping classes', 'hdwebmobile-conditional-shipping-rules'), $rule['class_match']),
+            'coupons'    => array(HDCSR_Rules::coupon_choices(), __('Coupons', 'hdwebmobile-conditional-shipping-rules'), $rule['coupon_match']),
             'roles'      => array(HDCSR_Rules::role_choices(), __('Roles', 'hdwebmobile-conditional-shipping-rules'), 'any'),
             'countries'  => array(HDCSR_Rules::country_choices(), __('Countries', 'hdwebmobile-conditional-shipping-rules'), 'any'),
             'days'       => array(HDCSR_Rules::day_choices(), __('Days', 'hdwebmobile-conditional-shipping-rules'), 'any'),
@@ -374,6 +375,19 @@ class HDCSR_Admin
                             <option value="none" <?php selected($rule['class_match'], 'none'); ?>><?php esc_html_e('Cart contains none of', 'hdwebmobile-conditional-shipping-rules'); ?></option>
                         </select><br />
                         <?php $this->checkboxes('classes', $classes, $rule['classes']); ?>
+                    </td>
+                </tr>
+                <?php endif; ?>
+                <?php $coupons = HDCSR_Rules::coupon_choices(); ?>
+                <?php if ($coupons) : ?>
+                <tr>
+                    <th scope="row"><?php esc_html_e('Coupons', 'hdwebmobile-conditional-shipping-rules'); ?></th>
+                    <td>
+                        <select name="coupon_match">
+                            <option value="any" <?php selected($rule['coupon_match'], 'any'); ?>><?php esc_html_e('Cart uses any of', 'hdwebmobile-conditional-shipping-rules'); ?></option>
+                            <option value="none" <?php selected($rule['coupon_match'], 'none'); ?>><?php esc_html_e('Cart uses none of', 'hdwebmobile-conditional-shipping-rules'); ?></option>
+                        </select><br />
+                        <?php $this->multiselect('coupons', $coupons, $rule['coupons'], __('Any coupon', 'hdwebmobile-conditional-shipping-rules')); ?>
                     </td>
                 </tr>
                 <?php endif; ?>

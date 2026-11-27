@@ -23,6 +23,7 @@ A rule has conditions and an action. When every condition you set matches the ca
 * Add 15% to express shipping for international orders
 * Charge wholesale customers a fixed 5.00 for standard shipping
 * Hide same-day delivery on Sundays
+* Remove free shipping when a discount coupon is used
 
 = Conditions =
 * Cart subtotal (minimum and/or maximum, after coupons)
@@ -30,6 +31,7 @@ A rule has conditions and an action. When every condition you set matches the ca
 * Number of items
 * Product categories in the cart (contains any of / contains none of)
 * Shipping classes in the cart (contains any of / contains none of)
+* Coupons used in the cart (any of / none of)
 * Customer role, including guests
 * Shipping country
 * Day of the week (your site's time zone)
@@ -88,4 +90,4 @@ Yes. Each matching rule works on the result of the rules above it, so for exampl
 == Changelog ==
 
 = 1.0.0 =
-* Initial release: conditional rules to hide, limit or re-price shipping methods by subtotal, weight, items, categories, shipping classes, role, country and weekday.
+* Initial release: conditional rules to hide, limit or re-price shipping methods by subtotal, weight, items, categories, shipping classes, coupons, role, country and weekday.

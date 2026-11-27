@@ -24,6 +24,7 @@ A rule has conditions and an action. When every condition you set matches the ca
 * Number of items
 * Product categories in the cart (contains any of / contains none of)
 * Shipping classes in the cart (contains any of / contains none of)
+* Coupons used in the cart (any of / none of)
 * Customer role, including guests
 * Shipping country
 * Day of the week (your site's time zone)

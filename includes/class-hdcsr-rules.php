@@ -40,6 +40,8 @@ class HDCSR_Rules
             'category_match' => 'any', // any | none
             'classes'      => array(),
             'class_match'  => 'any',   // any | none
+            'coupons'      => array(), // coupon codes
+            'coupon_match' => 'any',   // any | none
             'roles'        => array(), // includes the pseudo-role "guest"
             'countries'    => array(),
             'days'         => array(), // 1 (Mon) .. 7 (Sun)
@@ -107,6 +109,20 @@ class HDCSR_Rules
         $out = array();
         foreach (WC()->shipping()->get_shipping_classes() as $t) {
             $out[(int) $t->term_id] = $t->name;
+        }
+        return $out;
+    }
+
+    /** Published coupons, code => code (capped so the editor stays fast). */
+    public static function coupon_choices()
+    {
+        $out = array();
+        $ids = get_posts(array('post_type' => 'shop_coupon', 'post_status' => 'publish', 'numberposts' => 500, 'fields' => 'ids', 'orderby' => 'title', 'order' => 'ASC'));
+        foreach ($ids as $id) {
+            $code = wc_format_coupon_code(get_the_title($id));
+            if ('' !== $code) {
+                $out[$code] = $code;
+            }
         }
         return $out;
     }
@@ -250,6 +266,8 @@ class HDCSR_Rules
             'category_match' => (isset($input['category_match']) && 'none' === $input['category_match']) ? 'none' : 'any',
             'classes'        => self::pick($input['classes'] ?? array(), self::class_choices(), true),
             'class_match'    => (isset($input['class_match']) && 'none' === $input['class_match']) ? 'none' : 'any',
+            'coupons'        => self::pick(array_map('wc_format_coupon_code', (array) ($input['coupons'] ?? array())), self::coupon_choices()),
+            'coupon_match'   => (isset($input['coupon_match']) && 'none' === $input['coupon_match']) ? 'none' : 'any',
             'roles'          => self::pick($input['roles'] ?? array(), self::role_choices()),
             'countries'      => self::pick($input['countries'] ?? array(), self::country_choices()),
             'days'           => self::pick($input['days'] ?? array(), self::day_choices(), true),

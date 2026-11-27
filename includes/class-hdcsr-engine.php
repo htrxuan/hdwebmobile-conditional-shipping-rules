@@ -82,7 +82,10 @@ final class HDCSR_Engine
             }
         }
 
+        $coupons = isset($package['applied_coupons']) ? (array) $package['applied_coupons'] : (WC()->cart ? WC()->cart->get_applied_coupons() : array());
+
         return array(
+            'coupons'    => array_values(array_map('wc_format_coupon_code', $coupons)),
             'subtotal'   => $subtotal,
             'weight'     => $weight,
             'qty'        => $qty,
@@ -122,6 +125,7 @@ final class HDCSR_Engine
             && self::in_range($ctx['qty'], $rule['qty_min'], $rule['qty_max'])
             && self::list_matches($ctx['categories'], $rule['categories'], $rule['category_match'])
             && self::list_matches($ctx['classes'], $rule['classes'], $rule['class_match'])
+            && self::list_matches($ctx['coupons'], $rule['coupons'], $rule['coupon_match'])
             && (!$rule['roles'] || array_intersect($ctx['roles'], $rule['roles']))
             && (!$rule['countries'] || in_array($ctx['country'], $rule['countries'], true))
             && (!$rule['days'] || in_array($ctx['day'], $rule['days'], true));

@@ -35,6 +35,7 @@ A rule has conditions and an action. When every condition you set matches the ca
 * Add a fixed amount to their cost
 * Add a percentage to their cost
 * Set their cost to a fixed amount
+* Keep their cost between a minimum and maximum (free methods stay free)
 
 You can target a single method in a single zone (for example "Europe — Flat rate") or every method of a type ("Any Free shipping method"). Rules run from top to bottom, and you can reorder, disable or edit them at any time. Shipping tax is recalculated when a cost changes.
 

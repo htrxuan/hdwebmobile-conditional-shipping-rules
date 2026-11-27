@@ -74,7 +74,7 @@ class HDCSR_Admin
 
         $id    = isset($_POST['rule_id']) ? sanitize_key(wp_unslash($_POST['rule_id'])) : '';
         $input = array('enabled' => !empty($_POST['enabled']));
-        foreach (array('name', 'amount', 'subtotal_min', 'subtotal_max', 'weight_min', 'weight_max', 'qty_min', 'qty_max', 'category_match', 'class_match', 'coupon_match') as $key) {
+        foreach (array('name', 'amount', 'cost_min', 'cost_max', 'subtotal_min', 'subtotal_max', 'weight_min', 'weight_max', 'qty_min', 'qty_max', 'category_match', 'class_match', 'coupon_match') as $key) {
             $input[$key] = isset($_POST[$key]) ? sanitize_text_field(wp_unslash($_POST[$key])) : '';
         }
         $input['action'] = isset($_POST['rule_action']) ? sanitize_key(wp_unslash($_POST['rule_action'])) : '';
@@ -212,6 +212,7 @@ class HDCSR_Admin
             'surcharge_fixed'   => __('Add a fixed amount to their cost', 'hdwebmobile-conditional-shipping-rules'),
             'surcharge_percent' => __('Add a percentage to their cost', 'hdwebmobile-conditional-shipping-rules'),
             'set_cost'          => __('Set their cost to a fixed amount', 'hdwebmobile-conditional-shipping-rules'),
+            'limit_cost'        => __('Keep their cost between a minimum and maximum', 'hdwebmobile-conditional-shipping-rules'),
         );
     }
 
@@ -250,6 +251,9 @@ class HDCSR_Admin
                         $then = $actions[$rule['action']];
                         if ('' !== $rule['amount']) {
                             $then .= ' (' . ('surcharge_percent' === $rule['action'] ? $rule['amount'] . '%' : wp_strip_all_tags(wc_price($rule['amount']))) . ')';
+                        }
+                        if ('limit_cost' === $rule['action']) {
+                            $then .= ' (' . ('' !== $rule['cost_min'] ? wp_strip_all_tags(wc_price($rule['cost_min'])) : '0') . ' – ' . ('' !== $rule['cost_max'] ? wp_strip_all_tags(wc_price($rule['cost_max'])) : '∞') . ')';
                         }
                         echo esc_html($then . ': ' . implode(', ', array_intersect_key($methods, array_flip($rule['methods']))));
                         ?>
@@ -417,6 +421,15 @@ class HDCSR_Admin
                                 <input type="number" min="0" step="any" name="amount" value="<?php echo esc_attr($rule['amount']); ?>" style="width:110px;" />
                             </label>
                             <span class="description"><?php esc_html_e('Only for the cost actions: a currency amount, or a percentage for "Add a percentage".', 'hdwebmobile-conditional-shipping-rules'); ?></span>
+                        </p>
+                        <p>
+                            <label><?php esc_html_e('Minimum cost', 'hdwebmobile-conditional-shipping-rules'); ?>
+                                <input type="number" min="0" step="any" name="cost_min" value="<?php echo esc_attr($rule['cost_min']); ?>" style="width:110px;" />
+                            </label>
+                            <label style="margin-left:12px;"><?php esc_html_e('Maximum cost', 'hdwebmobile-conditional-shipping-rules'); ?>
+                                <input type="number" min="0" step="any" name="cost_max" value="<?php echo esc_attr($rule['cost_max']); ?>" style="width:110px;" />
+                            </label>
+                            <span class="description"><?php esc_html_e('Only for "Keep their cost between a minimum and maximum". Leave one empty for no limit on that side; free methods stay free.', 'hdwebmobile-conditional-shipping-rules'); ?></span>
                         </p>
                     </td>
                 </tr>

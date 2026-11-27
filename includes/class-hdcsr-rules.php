@@ -21,7 +21,7 @@ class HDCSR_Rules
     const VERSION_OPTION = 'hdcsr_rules_version';
     const MAX_RULES      = 100;
 
-    const ACTIONS = array('hide', 'only', 'surcharge_fixed', 'surcharge_percent', 'set_cost');
+    const ACTIONS = array('hide', 'only', 'surcharge_fixed', 'surcharge_percent', 'set_cost', 'limit_cost');
 
     public static function defaults()
     {
@@ -49,6 +49,8 @@ class HDCSR_Rules
             'action'       => 'hide',
             'methods'      => array(), // rate ids such as "flat_rate:3", or "type:free_shipping"
             'amount'       => '',
+            'cost_min'     => '', // limit_cost only
+            'cost_max'     => '',
         );
     }
 
@@ -252,6 +254,19 @@ class HDCSR_Rules
             }
         }
 
+        $cost_min = '';
+        $cost_max = '';
+        if ('limit_cost' === $action) {
+            $cost_min = self::number_or_blank($input['cost_min'] ?? '', 1000000);
+            $cost_max = self::number_or_blank($input['cost_max'] ?? '', 1000000);
+            if ('' === $cost_min && '' === $cost_max) {
+                return new \WP_Error('hdcsr_limit_empty', __('Enter a minimum cost, a maximum cost, or both.', 'hdwebmobile-conditional-shipping-rules'));
+            }
+            if ('' !== $cost_min && '' !== $cost_max && (float) $cost_min > (float) $cost_max) {
+                return new \WP_Error('hdcsr_limit_order', __('The minimum cost cannot be higher than the maximum cost.', 'hdwebmobile-conditional-shipping-rules'));
+            }
+        }
+
         $rule = array(
             'id'             => '' !== $id ? $id : 'r' . strtolower(wp_generate_password(10, false, false)),
             'name'           => $name,
@@ -274,6 +289,8 @@ class HDCSR_Rules
             'action'         => $action,
             'methods'        => $methods,
             'amount'         => $amount,
+            'cost_min'       => $cost_min,
+            'cost_max'       => $cost_max,
         );
 
         if (null === $index) {

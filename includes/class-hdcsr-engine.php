@@ -181,9 +181,30 @@ final class HDCSR_Engine
                         self::change_cost($rate, $rule['action'], (float) $rule['amount']);
                     }
                     break;
+                case 'limit_cost':
+                    if ($selected) {
+                        self::limit_cost($rate, $rule['cost_min'], $rule['cost_max']);
+                    }
+                    break;
             }
         }
         return $rates;
+    }
+
+    /** Keeps a rate's cost inside [min, max]; either bound may be empty. Free rates stay free. */
+    private static function limit_cost($rate, $min, $max)
+    {
+        $cost = (float) $rate->get_cost();
+        $new  = $cost;
+        if ('' !== $min && $new < (float) $min && $cost > 0) {
+            $new = (float) $min;
+        }
+        if ('' !== $max && $new > (float) $max) {
+            $new = (float) $max;
+        }
+        if ($new !== $cost) {
+            self::change_cost($rate, 'set_cost', $new);
+        }
     }
 
     private static function change_cost($rate, $action, $amount)

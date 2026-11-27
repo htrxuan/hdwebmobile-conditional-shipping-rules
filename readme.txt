@@ -23,6 +23,7 @@ A rule has conditions and an action. When every condition you set matches the ca
 * Add 15% to express shipping for international orders
 * Charge wholesale customers a fixed 5.00 for standard shipping
 * Hide same-day delivery on Sundays
+* Never charge more than 25.00 for standard shipping
 * Remove free shipping when a discount coupon is used
 
 = Conditions =
@@ -42,6 +43,7 @@ A rule has conditions and an action. When every condition you set matches the ca
 * Add a fixed amount to their cost
 * Add a percentage to their cost
 * Set their cost to a fixed amount
+* Keep their cost between a minimum and maximum (free methods stay free)
 
 You can target a single method in a single zone (for example "Europe — Flat rate") or every method of a type ("Any Free shipping method"). Rules run from top to bottom, and you can reorder, disable or edit them at any time. Shipping tax is recalculated when a cost changes.
 
@@ -80,7 +82,7 @@ Rules run top to bottom. Use the arrows to reorder them, and the Enabled/Disable
 Yes. Shipping is recalculated whenever the cart, the customer or your rules change.
 
 = Can I combine rules? =
-Yes. Each matching rule works on the result of the rules above it, so for example one rule can set a cost and a later rule can add a surcharge on top.
+Yes. Each matching rule works on the result of the rules above it, so for example one rule can add a surcharge and a later rule can cap the final cost.
 
 == Screenshots ==
 

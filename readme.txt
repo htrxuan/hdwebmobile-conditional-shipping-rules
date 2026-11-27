@@ -86,8 +86,10 @@ Yes. Each matching rule works on the result of the rules above it, so for exampl
 
 == Screenshots ==
 
-1. The rules list with conditions and actions at a glance.
-2. Editing a rule.
+1. The rules list: conditions and actions at a glance, with enable/disable and reordering.
+2. Editing a rule: the conditions (cart subtotal, weight, items, categories, coupons, role, country, weekday).
+3. Editing a rule: the action and the shipping methods it applies to.
+4. Checkout: free shipping is hidden because the cart is under the threshold set by a rule.
 
 == Changelog ==
 

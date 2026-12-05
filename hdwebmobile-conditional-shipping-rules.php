@@ -13,7 +13,7 @@
  * Domain Path: /languages
  * Requires Plugins: woocommerce
  * Requires PHP: 7.4
- * Requires at least: 6.9
+ * Requires at least: 6.4
  */
 
 namespace htrxuan\hdcsr;

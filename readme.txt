@@ -1,8 +1,8 @@
 === HDWebmobile Conditional Shipping Rules ===
 Contributors: htrxuan
 Donate link: https://paypal.me/htrxuan/20
-Tags: woocommerce, shipping, conditional shipping, shipping rules, hide shipping methods
-Requires at least: 6.9
+Tags: conditional shipping, shipping rules, hide shipping methods, shipping cost, table rate
+Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.0.0
@@ -10,7 +10,7 @@ Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Hide shipping methods or change their cost based on cart total, weight, categories, customer role, country and more.
+Hide shipping methods or change their cost based on cart total, weight, categories, customer role, country and more, on Block and Classic checkout.
 
 == Description ==
 
@@ -49,12 +49,13 @@ You can target a single method in a single zone (for example "Europe — Flat ra
 
 Works with the block-based Cart and Checkout and with the classic shortcode checkout.
 
-= Security by design =
+= Technical & Security Highlights =
 * Only users who can manage WooCommerce can change rules, and every change is protected by a nonce.
 * Every value is validated on save: numbers are range-checked, and every category, shipping class, role, country and shipping method must exist on your site. Actions come from a fixed list; nothing you type is ever run as code.
 * Rules are checked on the server against the cart WooCommerce built. Nothing the browser sends can change which rules apply.
+* **HPOS compatible.** Declared compatible with WooCommerce High-Performance Order Storage. Order data, where used, goes through the WooCommerce order API.
 
-= Limitations (please read before installing) =
+= Scope & Limitations =
 * Rules adjust existing shipping methods; they do not create new ones. Set up your zones and methods under WooCommerce > Settings > Shipping first.
 * If your rules hide every method for a cart, the customer sees WooCommerce's normal "no shipping options" message.
 * Up to 100 rules.

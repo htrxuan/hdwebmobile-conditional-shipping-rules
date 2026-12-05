@@ -16,9 +16,10 @@ if (!defined('ABSPATH')) {
  *  - Core version negotiation: each copy offers itself (class => CORE_VERSION) through the
  *    shared `hdwebmobile_hub_core_candidates` filter. On admin_menu every copy asks the same
  *    filter, the highest version_compare() wins (ties: first offered), and only that winner
- *    defines HDWM_CORE_VERSION, registers the page and enqueues the hub assets. It registers at
- *    priority 9, so older 1.x copies (which register at 10 only when the page is missing) step
- *    aside automatically.
+ *    registers the page and enqueues the hub assets. It registers on admin_menu priority 11
+ *    (after WooCommerce's menu at 9); if an older 1.x copy already registered the page at 10,
+ *    the winner takes over its render callback. No global constant is defined: any copy can ask
+ *    HDCSR_Hub::core() which class and version won.
  *  - Plugins add themselves through the shared `hdwebmobile_hub_tabs` filter with 'label',
  *    'render' and 'order', plus optional 'description', 'icon' (24x24 stroke SVG markup),
  *    'group' and 'assets' (a callback that enqueues that panel's CSS/JS).
@@ -34,11 +35,14 @@ if (!defined('ABSPATH')) {
 final class HDCSR_Hub
 {
 
-    const CORE_VERSION = '2.0.0';
+    const CORE_VERSION = '2.0.1';
     const PAGE         = 'hdwebmobile';
 
     /** @var bool|null */
     private static $is_core = null;
+
+    /** @var array{class: string, version: string}|null */
+    private static $core = null;
 
     /** @var string */
     private static $hook = '';
@@ -60,10 +64,15 @@ final class HDCSR_Hub
         return $candidates;
     }
 
-    /** True when this copy is the one that owns the page on this request. */
-    private static function is_core()
+    /**
+     * The hub copy that won the version negotiation on this request. Call it on admin_menu or
+     * later, once every active plugin has loaded its copy and offered itself.
+     *
+     * @return array{class: string, version: string}
+     */
+    public static function core()
     {
-        if (null === self::$is_core) {
+        if (null === self::$core) {
             $candidates = apply_filters('hdwebmobile_hub_core_candidates', array()); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
             $winner     = '';
             $best       = '';
@@ -76,7 +85,17 @@ final class HDCSR_Hub
                     $best   = $version;
                 }
             }
-            self::$is_core = (__CLASS__ === $winner);
+            self::$core = array('class' => $winner, 'version' => $best);
+        }
+        return self::$core;
+    }
+
+    /** True when this copy is the one that owns the page on this request. */
+    private static function is_core()
+    {
+        if (null === self::$is_core) {
+            $core          = self::core();
+            self::$is_core = (__CLASS__ === $core['class']);
         }
         return self::$is_core;
     }
@@ -87,9 +106,6 @@ final class HDCSR_Hub
             return;
         }
         global $submenu;
-        if (!defined('HDWM_CORE_VERSION')) {
-            define('HDWM_CORE_VERSION', self::CORE_VERSION);
-        }
         $items    = isset($submenu['woocommerce']) ? array_values($submenu['woocommerce']) : array();
         $position = null;
         foreach ($items as $i => $item) {

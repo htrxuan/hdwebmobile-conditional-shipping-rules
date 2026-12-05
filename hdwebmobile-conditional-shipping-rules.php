@@ -4,7 +4,7 @@
  * Plugin Name: HDWebmobile Conditional Shipping Rules
  * Plugin URI: https://hdwebmobile.com/plugins/hdwebmobile-conditional-shipping-rules/
  * Description: Hide shipping methods or change their cost based on cart total, weight, categories, customer role, country and more.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: htrxuan - Han Tran
  * Author URI: https://hdwebmobile.com/
  * License: GPLv2 or later
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('HDCSR_VERSION', '1.0.0');
+define('HDCSR_VERSION', '1.0.1');
 define('HDCSR_PLUGIN_FILE', __FILE__);
 define('HDCSR_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('HDCSR_PLUGIN_URL', plugin_dir_url(__FILE__));

@@ -5,7 +5,7 @@ Tags: conditional shipping, shipping rules, hide shipping methods, shipping cost
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -93,6 +93,10 @@ Yes. Each matching rule works on the result of the rules above it, so for exampl
 4. Checkout: free shipping is hidden because the cart is under the threshold set by a rule.
 
 == Changelog ==
+
+= 1.0.1 =
+* Declares compatibility with the WooCommerce Cart and Checkout blocks.
+* Internal: the shared HDWebmobile admin page code no longer defines a global constant.
 
 = 1.0.0 =
 * Initial release: conditional rules to hide, limit or re-price shipping methods by subtotal, weight, items, categories, shipping classes, coupons, role, country and weekday.

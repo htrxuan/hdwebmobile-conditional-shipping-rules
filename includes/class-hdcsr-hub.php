@@ -35,7 +35,13 @@ if (!defined('ABSPATH')) {
 final class HDCSR_Hub
 {
 
-    const CORE_VERSION = '2.1.0';
+    const CORE_VERSION = '2.2.0';
+
+    /** Option ('yes'/'no'): the admin allowed the WordPress.org lookup below. Shared by every copy. */
+    const LOOKUP_OPTION = 'hdwm_wporg_lookup';
+
+    /** Site transient caching the slugs WordPress.org lists for the author. */
+    const LOOKUP_CACHE = 'hdwm_wporg_slugs';
     const PAGE         = 'hdwebmobile';
 
     /** @var bool|null */
@@ -55,6 +61,100 @@ final class HDCSR_Hub
         // 11: after WooCommerce builds its menu (9) and after any older 1.x hub copy (10).
         add_action('admin_menu', array(__CLASS__, 'maybe_register'), 11);
         add_action('admin_enqueue_scripts', array(__CLASS__, 'enqueue'));
+        add_action('admin_post_hdwm_wporg_lookup', array(__CLASS__, 'save_lookup'));
+    }
+
+    /* ---------- optional WordPress.org lookup (opt-in) ---------- */
+
+    /**
+     * Turns the WordPress.org lookup on or off. Every active copy hooks this; only the winning
+     * copy handles it, and it exits with a redirect.
+     */
+    public static function save_lookup()
+    {
+        if (!self::is_core()) {
+            return;
+        }
+        check_admin_referer('hdwm_wporg_lookup');
+        if (!current_user_can('install_plugins')) {
+            wp_die(esc_html('Sorry, you are not allowed to do that.'), 403);
+        }
+        $enable = isset($_POST['hdwm_lookup']) && 'yes' === sanitize_key(wp_unslash($_POST['hdwm_lookup']));
+        update_option(self::LOOKUP_OPTION, $enable ? 'yes' : 'no', false);
+        delete_site_transient(self::LOOKUP_CACHE);
+        wp_safe_redirect(admin_url('admin.php?page=' . self::PAGE . '#hdwm-more'));
+        exit;
+    }
+
+    /**
+     * Slugs of the author's plugins that WordPress.org currently lists. Empty unless an admin
+     * turned the lookup on. At most one small request to api.wordpress.org per 12 hours,
+     * made only while someone who can install plugins views this page.
+     *
+     * @return string[]
+     */
+    private static function wporg_slugs()
+    {
+        if ('yes' !== get_option(self::LOOKUP_OPTION, 'no')) {
+            return array();
+        }
+        $cached = get_site_transient(self::LOOKUP_CACHE);
+        if (is_array($cached)) {
+            return $cached;
+        }
+        if (!current_user_can('install_plugins')) {
+            return array();
+        }
+        $url      = add_query_arg(
+            array(
+                'action'  => 'query_plugins',
+                'request' => array(
+                    'author'   => 'htrxuan',
+                    'per_page' => 100,
+                    'fields'   => array('description' => false, 'sections' => false, 'icons' => false, 'banners' => false, 'tags' => false),
+                ),
+            ),
+            'https://api.wordpress.org/plugins/info/1.2/'
+        );
+        $response = wp_safe_remote_get($url, array('timeout' => 3));
+        $slugs    = array();
+        $ok       = !is_wp_error($response) && 200 === (int) wp_remote_retrieve_response_code($response);
+        if ($ok) {
+            $data = json_decode(wp_remote_retrieve_body($response), true);
+            if (is_array($data) && isset($data['plugins']) && is_array($data['plugins'])) {
+                foreach ($data['plugins'] as $plugin) {
+                    if (is_array($plugin) && isset($plugin['slug']) && is_string($plugin['slug']) && preg_match('/^hdwebmobile-[a-z0-9-]+$/', $plugin['slug'])) {
+                        $slugs[] = $plugin['slug'];
+                    }
+                }
+            } else {
+                $ok = false;
+            }
+        }
+        // Failures are cached briefly so a blocked or offline site is not slowed down on every view.
+        set_site_transient(self::LOOKUP_CACHE, $slugs, $ok ? 12 * HOUR_IN_SECONDS : HOUR_IN_SECONDS);
+        return $slugs;
+    }
+
+    private static function render_lookup_form()
+    {
+        if (!current_user_can('install_plugins')) {
+            return;
+        }
+        $on = ('yes' === get_option(self::LOOKUP_OPTION, 'no'));
+        echo '<form class="hdwm-lookup" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        echo '<input type="hidden" name="action" value="hdwm_wporg_lookup">';
+        wp_nonce_field('hdwm_wporg_lookup');
+        if ($on) {
+            echo '<input type="hidden" name="hdwm_lookup" value="no">';
+            echo '<span>Newly released plugins are looked up on WordPress.org (twice a day at most).</span> ';
+            echo '<button type="submit" class="button-link">Stop looking up</button>';
+        } else {
+            echo '<input type="hidden" name="hdwm_lookup" value="yes">';
+            echo '<span>Optional: look up which HDWebmobile plugins are on WordPress.org, so newly released ones can be installed from here. Only the author name is sent to api.wordpress.org.</span> ';
+            echo '<button type="submit" class="button button-small">Look up on WordPress.org</button>';
+        }
+        echo '</form>';
     }
 
     public static function offer($candidates)
@@ -263,6 +363,8 @@ a.hdwm-card:hover{border-color:var(--wp-admin-theme-color,#2271b1);box-shadow:0 
 .hdwm-crumb{margin:.75em 0 0;font-size:13px}
 .hdwm-crumb a{text-decoration:none}
 .hdwm-back{margin:2em 0 0}
+.hdwm-lookup{margin:-.25em 0 1em;color:#50575e;font-size:13px;max-width:760px}
+.hdwm-lookup .button-link{vertical-align:baseline}
 .hdwm-promo{margin:0 0 1.5em;padding:1em 1.25em;background:#fff;border:1px solid #dcdcde;border-left:4px solid #1a7f37;border-radius:4px;max-width:760px}
 .hdwm-promo p{margin:0 0 .5em}
 @media (max-width:600px){.hdwm-search{margin-left:0;width:100%}}
@@ -437,7 +539,10 @@ search.addEventListener("input",apply);})();';
         }
 
         if ($more) {
-            echo '<section class="hdwm-section" aria-labelledby="hdwm-more"><h2 id="hdwm-more">More from HDWebmobile</h2><p class="hdwm-empty" hidden>No plugin matches.</p><ul class="hdwm-grid">';
+            $live = self::wporg_slugs();
+            echo '<section class="hdwm-section" aria-labelledby="hdwm-more"><h2 id="hdwm-more">More from HDWebmobile</h2>';
+            self::render_lookup_form();
+            echo '<p class="hdwm-empty" hidden>No plugin matches.</p><ul class="hdwm-grid">';
             foreach ($more as $p) {
                 $group = isset($p['group']) ? $p['group'] : 'other';
                 $file  = $p['file'];
@@ -450,7 +555,7 @@ search.addEventListener("input",apply);})();';
                 } elseif ($p['installed']) {
                     $url    = admin_url('plugins.php?plugin_status=inactive');
                     $action = 'Installed &rarr;';
-                } elseif (!empty($p['wporg']) && current_user_can('install_plugins')) {
+                } elseif ((!empty($p['wporg']) || in_array($slug, $live, true)) && current_user_can('install_plugins')) {
                     $url    = self_admin_url('plugin-install.php?tab=plugin-information&plugin=' . rawurlencode($slug) . '&TB_iframe=true&width=772&height=600');
                     $action = 'Install from WordPress.org &rarr;';
                     $class  = ' thickbox open-plugin-details-modal';
